@@ -143,9 +143,7 @@ export function TrafficPage() {
 
       {!canMutate && (
         <Card className="p-4 border-amber-400/30 text-amber-300 text-sm">
-          You're signed in as <span className="font-mono">{user?.role}</span> — mutations require{' '}
-          <span className="font-mono">operator</span> or <span className="font-mono">admin</span>{' '}
-          role.
+          You're signed in as <span className="font-mono">{user?.role}</span>
         </Card>
       )}
 
