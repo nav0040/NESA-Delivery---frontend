@@ -1,4 +1,4 @@
-# NESA — Frontend
+# NESA — Frontend - Atomic Architecture
 
 > React 18 · TypeScript 5 · Vite 5 · TailwindCSS · Framer Motion · TanStack Query · Zustand · Socket.IO client
 
