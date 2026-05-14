@@ -71,7 +71,7 @@ export function AppLayout() {
   };
 
   return (
-    <div className="h-screen h-[100dvh] flex flex-col lg:flex-row overflow-hidden">
+    <div className="h-[100dvh] flex flex-col lg:flex-row overflow-hidden">
       <header className="lg:hidden flex items-center justify-between gap-3 px-4 py-3 border-b border-white/5 bg-ink-900/80 backdrop-blur-md shrink-0">
         <BrandMark />
         <div className="flex items-center gap-2">
