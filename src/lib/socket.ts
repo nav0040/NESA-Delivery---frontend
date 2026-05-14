@@ -27,12 +27,14 @@ interface ClientToServerEvents {
 
 export type AppSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
+const SOCKET_ORIGIN = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
+
 let socket: AppSocket | null = null;
 
 export function getSocket(): AppSocket {
   if (socket && socket.connected) return socket;
   const token = useAuth.getState().accessToken;
-  socket = io('/ops', {
+  socket = io(`${SOCKET_ORIGIN}/ops`, {
     path: '/socket.io',
     auth: { token },
     transports: ['websocket', 'polling'],

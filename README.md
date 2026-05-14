@@ -35,17 +35,22 @@ The login screen exposes "Quick demo accounts" chips that one-click fill the for
 
 ## Environment
 
-For local dev you don't need a `.env` — `vite.config.ts` already proxies the API. For production builds (or when pointing at a remote backend) create a `.env.local`:
+For local dev you don't need a `.env` — `vite.config.ts` already proxies `/api` and `/socket.io` to `http://localhost:4000`. For production builds (or when pointing at a remote backend) create a `.env.local`:
 
 ```bash
 # frontend/.env.local
-VITE_API_BASE_URL=https://api.nesa.example.com/api/v1
-VITE_SOCKET_URL=https://api.nesa.example.com
+VITE_API_URL=https://nesa-backend.onrender.com
 ```
+
+| Variable | Required? | What it does |
+| --- | --- | --- |
+| `VITE_API_URL` | Prod only | Backend **origin** (no trailing slash, no `/api/v1`). REST calls hit `${VITE_API_URL}/api/v1/*`, Socket.IO connects to `${VITE_API_URL}/ops`. When unset, both fall back to relative URLs so the Vite dev proxy keeps working. |
 
 > Only variables prefixed with `VITE_` are exposed to the client by Vite. **Never** put secrets here — every value ships to the browser.
 
-`.env.local`, `.env.*.local`, `.env` are all gitignored. Commit only `.env.example` if you add one.
+`.env`, `.env.local`, `.env.*.local`, and `.env.example` are all gitignored. A reference `.env.example` ships locally — copy it to `.env.local` and edit.
+
+**CORS reminder:** when frontend and backend are on different origins (e.g. Render), add the frontend's URL to the backend's `CORS_ORIGINS` env var so both REST and Socket.IO requests pass the CORS check.
 
 ---
 

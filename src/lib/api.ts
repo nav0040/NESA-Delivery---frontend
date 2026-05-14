@@ -2,8 +2,11 @@ import axios, { type AxiosInstance, type InternalAxiosRequestConfig } from 'axio
 import { useAuth } from '../store/auth';
 import type { ApiEnvelope, AuthTokens } from '../types';
 
+const API_ORIGIN = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
+const API_BASE = `${API_ORIGIN}/api/v1`;
+
 const api: AxiosInstance = axios.create({
-  baseURL: '/api/v1',
+  baseURL: API_BASE,
   headers: { 'Content-Type': 'application/json' },
 });
 
@@ -25,7 +28,7 @@ async function tryRefresh(): Promise<string | null> {
   }
   try {
     const { data } = await axios.post<ApiEnvelope<AuthTokens>>(
-      '/api/v1/auth/refresh',
+      `${API_BASE}/auth/refresh`,
       { refreshToken },
       { headers: { 'Content-Type': 'application/json' } },
     );
