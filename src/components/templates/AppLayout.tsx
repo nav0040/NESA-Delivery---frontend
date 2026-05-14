@@ -71,7 +71,7 @@ export function AppLayout() {
   };
 
   return (
-    <div className="h-screen flex flex-col lg:flex-row overflow-hidden">
+    <div className="h-screen h-[100dvh] flex flex-col lg:flex-row overflow-hidden">
       <header className="lg:hidden flex items-center justify-between gap-3 px-4 py-3 border-b border-white/5 bg-ink-900/80 backdrop-blur-md shrink-0">
         <BrandMark />
         <div className="flex items-center gap-2">
@@ -107,7 +107,7 @@ export function AppLayout() {
         onClose={() => setOpen(false)}
       />
 
-      <main className="flex-1 min-w-0 lg:h-screen flex flex-col">
+      <main className="flex-1 min-w-0 min-h-0 lg:h-screen flex flex-col">
         <header className="hidden lg:flex items-center justify-between px-8 py-4 border-b border-white/5 bg-ink-900/40 backdrop-blur-md shrink-0">
           <div className="text-xs uppercase tracking-[0.2em] text-slate-500">
             NESA Logistics · Command Center
@@ -121,7 +121,7 @@ export function AppLayout() {
           </div>
         </header>
 
-        <div ref={mainScrollRef} className="flex-1 overflow-y-auto overscroll-contain">
+        <div ref={mainScrollRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
           <motion.div
             key={routerLocation.pathname}
             initial={{ opacity: 0, y: 8 }}
