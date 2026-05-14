@@ -1,0 +1,71 @@
+# ─────────────────────────────────────────────────────────────────────
+# Frontend (React + Vite + TypeScript) — .gitignore
+# ─────────────────────────────────────────────────────────────────────
+
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+.yarn/
+
+# Vite / build output
+dist/
+dist-ssr/
+build/
+*.local
+
+# TypeScript incremental build
+*.tsbuildinfo
+
+# Environment — NEVER commit secrets or templates (Vite respects all `.env.*` files)
+.env
+.env.local
+.env.*.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.example
+.env.sample
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Cache directories
+.cache/
+.parcel-cache/
+.eslintcache
+.stylelintcache
+.vite/
+
+# Test artifacts
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# Editor temp files
+*.swp
+*.swo
+*.bak
+*.orig
+
+# Operating system
+.DS_Store
+Thumbs.db
+ehthumbs.db
+
+# Hosting / deploy artifacts
+.vercel/
+.netlify/
+.firebase/
+
+# Storybook
+storybook-static/
+
+# Local scratch
+.tmp_*
+.scratch/

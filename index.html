@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#05070d" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <title>NESA · Smart Route Optimization</title>
+
+    <!--
+      ─────────────────────────────────────────────────────────────────
+      Boot pre-loader
+      ─────────────────────────────────────────────────────────────────
+      Renders before the JS bundle parses so the user never sees the
+      "black flash". Pure inline CSS + SVG, zero JS dependency.
+      Removed from the DOM by main.tsx after React commits its first
+      paint (see #boot-loader.is-hidden transition).
+    -->
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      html,
+      body {
+        margin: 0;
+        background: #05070d;
+      }
+      #boot-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: grid;
+        place-items: center;
+        background:
+          radial-gradient(800px 500px at 50% 35%, rgba(34, 211, 238, 0.10), transparent 60%),
+          radial-gradient(900px 600px at 50% 110%, rgba(99, 102, 241, 0.08), transparent 60%),
+          #05070d;
+        color: #e2e8f0;
+        font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        transition: opacity 540ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #boot-loader.is-hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #boot-loader::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+        background-size: 36px 36px;
+        background-position: -1px -1px;
+        mask-image: radial-gradient(closest-side at 50% 45%, #000 30%, transparent 75%);
+        -webkit-mask-image: radial-gradient(closest-side at 50% 45%, #000 30%, transparent 75%);
+      }
+      .boot-stage {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: clamp(20px, 4vh, 32px);
+        padding: 24px;
+      }
+      .boot-graph {
+        width: clamp(180px, 38vmin, 260px);
+        height: clamp(180px, 38vmin, 260px);
+        position: relative;
+        filter: drop-shadow(0 8px 30px rgba(0, 0, 0, 0.45));
+      }
+      .boot-graph svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      /* central beacon halo */
+      .boot-graph .halo {
+        transform-origin: 120px 120px;
+        animation: boot-halo 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+      .boot-graph .halo-2 { animation-delay: 0.6s; }
+      .boot-graph .halo-3 { animation-delay: 1.2s; }
+      @keyframes boot-halo {
+        0% { transform: scale(0.35); opacity: 0.55; }
+        70% { opacity: 0; }
+        100% { transform: scale(1.55); opacity: 0; }
+      }
+      /* edges drawing — Dijkstra relaxing neighbours */
+      .boot-graph .edge {
+        stroke: rgba(34, 211, 238, 0.55);
+        stroke-width: 1.4;
+        fill: none;
+        stroke-linecap: round;
+        stroke-dasharray: 200;
+        stroke-dashoffset: 200;
+        animation: boot-draw 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+        filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.6));
+      }
+      .boot-graph .edge.e1 { animation-delay: 0.00s; }
+      .boot-graph .edge.e2 { animation-delay: 0.18s; }
+      .boot-graph .edge.e3 { animation-delay: 0.36s; }
+      .boot-graph .edge.e4 { animation-delay: 0.54s; }
+      .boot-graph .edge.e5 { animation-delay: 0.72s; }
+      @keyframes boot-draw {
+        0%   { stroke-dashoffset: 200; opacity: 0; }
+        12%  { opacity: 1; }
+        55%  { stroke-dashoffset: 0; opacity: 1; }
+        80%  { opacity: 0.25; }
+        100% { stroke-dashoffset: 0; opacity: 0; }
+      }
+      /* hub nodes igniting */
+      .boot-graph .hub {
+        fill: #0a0f1c;
+        stroke: rgba(34, 211, 238, 0.85);
+        stroke-width: 1.6;
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: boot-hub 2.4s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+        filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.55));
+      }
+      .boot-graph .hub.h1 { animation-delay: 0.10s; }
+      .boot-graph .hub.h2 { animation-delay: 0.28s; }
+      .boot-graph .hub.h3 { animation-delay: 0.46s; }
+      .boot-graph .hub.h4 { animation-delay: 0.64s; }
+      .boot-graph .hub.h5 { animation-delay: 0.82s; }
+      @keyframes boot-hub {
+        0%   { transform: scale(0.2);  opacity: 0; }
+        20%  { transform: scale(1.15); opacity: 1; }
+        60%  { transform: scale(1);    opacity: 1; }
+        100% { transform: scale(1);    opacity: 0.55; }
+      }
+      .boot-graph .core {
+        fill: #22d3ee;
+        animation: boot-core 2.4s ease-in-out infinite;
+        filter: drop-shadow(0 0 14px rgba(34, 211, 238, 0.85));
+      }
+      @keyframes boot-core {
+        0%, 100% { opacity: 0.85; transform: scale(1); }
+        50%      { opacity: 1;    transform: scale(1.18); }
+      }
+      .boot-wordmark {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+      }
+      .boot-wordmark .name {
+        font-weight: 700;
+        font-size: clamp(20px, 3.6vmin, 28px);
+        letter-spacing: -0.02em;
+        background: linear-gradient(180deg, #fff, #94a3b8);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .boot-wordmark .dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 999px;
+        background: #22d3ee;
+        box-shadow: 0 0 12px rgba(34, 211, 238, 0.9);
+        transform: translateY(-3px);
+        animation: boot-core 2.4s ease-in-out infinite;
+      }
+      .boot-wordmark .label {
+        font-size: clamp(10px, 1.5vmin, 11px);
+        font-weight: 500;
+        letter-spacing: 0.22em;
+        color: #64748b;
+        text-transform: uppercase;
+      }
+      .boot-tagline {
+        position: relative;
+        font-size: clamp(11px, 1.6vmin, 13px);
+        color: #64748b;
+        letter-spacing: 0.04em;
+        min-height: 1.4em;
+        font-feature-settings: 'tnum' on;
+        text-align: center;
+      }
+      /* three stacked spans cycle opacity to swap tagline copy */
+      .boot-tagline .frame {
+        position: absolute;
+        left: 0;
+        right: 0;
+        opacity: 0;
+        animation: boot-frame 4.8s steps(1, end) infinite;
+      }
+      .boot-tagline .frame.f1 { animation-delay: 0s;    }
+      .boot-tagline .frame.f2 { animation-delay: 1.6s;  }
+      .boot-tagline .frame.f3 { animation-delay: 3.2s;  }
+      @keyframes boot-frame {
+        0%, 33%   { opacity: 1; }
+        34%, 100% { opacity: 0; }
+      }
+      /* progress bar */
+      .boot-progress {
+        position: relative;
+        width: clamp(220px, 38vmin, 320px);
+        height: 2px;
+        border-radius: 2px;
+        background: rgba(255, 255, 255, 0.06);
+        overflow: hidden;
+      }
+      .boot-progress::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        width: 40%;
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          rgba(34, 211, 238, 0.0) 0%,
+          rgba(34, 211, 238, 0.95) 50%,
+          rgba(34, 211, 238, 0.0) 100%
+        );
+        animation: boot-sweep 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        box-shadow: 0 0 14px rgba(34, 211, 238, 0.45);
+      }
+      @keyframes boot-sweep {
+        0%   { transform: translateX(-100%); }
+        100% { transform: translateX(330%); }
+      }
+      /* accessibility — respect user preference */
+      @media (prefers-reduced-motion: reduce) {
+        #boot-loader .halo,
+        #boot-loader .edge,
+        #boot-loader .hub,
+        #boot-loader .core,
+        #boot-loader .wordmark .dot,
+        #boot-loader .boot-progress::after,
+        #boot-loader .boot-tagline .frame {
+          animation: none !important;
+        }
+        #boot-loader .edge { stroke-dashoffset: 0; opacity: 0.5; }
+        #boot-loader .hub { opacity: 1; transform: none; }
+        #boot-loader .boot-tagline .frame.f1 { opacity: 1; }
+      }
+    </style>
+  </head>
+  <body class="bg-ink-900 text-slate-100 antialiased">
+    <!-- Pre-React paint: visible the instant the HTML lands -->
+    <div id="boot-loader" role="status" aria-live="polite" aria-label="Loading NESA — booting route network">
+      <div class="boot-stage">
+        <div class="boot-graph" aria-hidden="true">
+          <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+            <!-- pulsing halos behind central beacon -->
+            <circle class="halo halo-1" cx="120" cy="120" r="34" fill="none"
+              stroke="rgba(34,211,238,0.35)" stroke-width="1.2" />
+            <circle class="halo halo-2" cx="120" cy="120" r="34" fill="none"
+              stroke="rgba(34,211,238,0.30)" stroke-width="1.2" />
+            <circle class="halo halo-3" cx="120" cy="120" r="34" fill="none"
+              stroke="rgba(34,211,238,0.25)" stroke-width="1.2" />
+
+            <!-- edges between center hub and outer hubs (Dijkstra relax) -->
+            <path class="edge e1" d="M120,120 L60,60" />
+            <path class="edge e2" d="M120,120 L196,72" />
+            <path class="edge e3" d="M120,120 L208,168" />
+            <path class="edge e4" d="M120,120 L96,202" />
+            <path class="edge e5" d="M120,120 L30,156" />
+
+            <!-- outer hubs ignite sequentially -->
+            <circle class="hub h1" cx="60"  cy="60"  r="6.5" />
+            <circle class="hub h2" cx="196" cy="72"  r="6"   />
+            <circle class="hub h3" cx="208" cy="168" r="6.5" />
+            <circle class="hub h4" cx="96"  cy="202" r="6"   />
+            <circle class="hub h5" cx="30"  cy="156" r="6.5" />
+
+            <!-- central beacon — always lit -->
+            <circle class="core" cx="120" cy="120" r="8" />
+          </svg>
+        </div>
+
+        <div class="boot-wordmark">
+          <span class="name">NESA</span>
+          <span class="dot" aria-hidden="true"></span>
+          <span class="label">Logistics</span>
+        </div>
+
+        <div class="boot-tagline" aria-live="polite">
+          <span class="frame f1">Resolving hub topology</span>
+          <span class="frame f2">Computing weighted graph</span>
+          <span class="frame f3">Synchronising realtime channels</span>
+          <!-- invisible spacer so the line keeps its height -->
+          <span style="visibility: hidden">Synchronising realtime channels</span>
+        </div>
+
+        <div class="boot-progress" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
